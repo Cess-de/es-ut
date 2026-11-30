@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صانع صورة المعاينة</title></head>
+<body data-notext style="font-family:sans-serif;padding:16px;line-height:2;text-align:center;background:#0B132B;color:#fff">
+<h3>صورة معاينة الرابط</h3>
+<canvas id="c" width="1200" height="630" style="width:100%;max-width:560px;border-radius:12px"></canvas>
+<div><input id="t1" value="الجمعية الهندسية" style="width:92%;max-width:420px;padding:10px;font-size:17px;text-align:center;margin:6px"></div>
+<div><input id="t2" value="الجامعة التكنولوجية" style="width:92%;max-width:420px;padding:10px;font-size:17px;text-align:center;margin:6px"></div>
+<label style="display:block;margin:6px"><input type="checkbox" id="w"> خلفية بيضاء خلف الشعار (إن كان الشعار غامقًا)</label>
+<button id="d" style="padding:12px 22px;font-size:16px">تنزيل og.jpg</button>
+<p>إن لم يبدأ التنزيل: اضغط مطولًا على الصورة أدناه واحفظها باسم og.jpg</p>
+<img id="o" alt="" style="width:100%;max-width:560px;border-radius:12px">
+<p id="u" dir="ltr" style="font-size:12px;word-break:break-all;color:#A8B3CC"></p>
+<script src="cess.js"></script>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d"),$=i=>document.getElementById(i);let L=null;
+function draw(){
+  const g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,"#0B132B");g.addColorStop(1,"#1d3a8a");x.fillStyle=g;x.fillRect(0,0,1200,630);
+  const r=x.createRadialGradient(200,120,0,200,120,420);r.addColorStop(0,"rgba(255,199,44,.35)");r.addColorStop(1,"rgba(255,199,44,0)");x.fillStyle=r;x.fillRect(0,0,1200,630);
+  let y=200;
+  if(L){
+    const k=Math.min(520/L.width,300/L.height,1.6),w=L.width*k,h=L.height*k;y=70;
+    if($("w").checked){x.fillStyle="rgba(255,255,255,.94)";x.beginPath();(x.roundRect||x.rect).call(x,(1200-w)/2-24,y-20,w+48,h+40,28);x.fill()}
+    x.drawImage(L,(1200-w)/2,y,w,h);y+=h+34;
+  }
+  x.textAlign="center";x.direction="rtl";
+  x.fillStyle="#fff";x.font="800 70px Inter,Arial,sans-serif";x.fillText($("t1").value,600,y+60);
+  x.fillStyle="#FFC72C";x.font="600 40px Inter,Arial,sans-serif";x.fillText($("t2").value,600,y+125);
+  try{$("o").src=c.toDataURL("image/jpeg",.85)}catch(e){}
+}
+fetch("https://bibhljpmmmcxcxhpbuqf.supabase.co/functions/v1/"+CESS_FN,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+CESS_ANON},body:JSON.stringify({action:"siteSettings",input:{}})})
+ .then(r=>r.json()).then(j=>{
+   const u=((j.data.settings.img_logo||{}).ar||"");
+   if(!u){draw();return}
+   $("u").textContent="رابط الشعار المباشر: "+u;
+   const i=new Image();i.crossOrigin="anonymous";i.onload=()=>{L=i;draw()};i.onerror=()=>draw();i.src=u;
+ }).catch(draw);
+["t1","t2","w"].forEach(i=>$(i).oninput=$(i).onchange=draw);
+$("d").onclick=()=>c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="og.jpg";a.click()},"image/jpeg",.85);
+draw();
+</script></body></html>
